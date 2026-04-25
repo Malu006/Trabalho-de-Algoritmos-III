@@ -4,7 +4,7 @@
 
 typedef struct nodo{
     char nome[50];
-    char tipo[2]; // pasta (p) ou arquivo (a)
+    char tipo; // pasta (p) ou arquivo (a)
     struct nodo *esq;
     struct nodo *dir;
 } Nodo;
@@ -22,14 +22,16 @@ typedef struct fila{
 Nodo* criarNodo(char nome[], char tipo){
     Nodo *p = (Nodo*)malloc(sizeof(Nodo));
     strcpy(p->nome, nome);
-    strcpy(p->tipo, tipo);
+    p->tipo = tipo;
     p->esq = NULL;
     p->dir = NULL;
     return p;
 }
 
-void inserirPasta_Arquivo(Nodo *atual, char n[], char tipo[]){
+void inserirPasta_Arquivo(Nodo *atual, char n[], char tipo){
     Nodo *novo = criarNodo(n, tipo);
+
+    if (!atual) return;
 
     if(!atual->esq){
         atual->esq = novo;
@@ -43,13 +45,13 @@ void inserirPasta_Arquivo(Nodo *atual, char n[], char tipo[]){
 
 int main(){
     char n[50], op[50];
-    Nodo *raiz = NULL, *atual = NULL, *p;
+    Nodo *raiz = NULL, *atual = raiz, *p;
     Pilha* topo = NULL;
     Fila* inicio = NULL;
     do{
         
         printf("->\n");
-        scanf("%s", &op);
+        scanf("%s", op);
 
         if(strcmp(op, "ls") == 0){
 
@@ -59,12 +61,12 @@ int main(){
         }
 
         else if(strcmp(op, "mp") == 0){
-            scanf("%s", &n);
-            inserirPasta_Arquivo(atual, n, p);
+            scanf("%s", n);
+            inserirPasta_Arquivo(atual, n, 'p');
         }
 
         else if(strcmp(op, "cd") == 0){
-            
+            scanf("%s", n);
         }
 
         else if(strcmp(op, "rm") == 0){
