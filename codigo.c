@@ -28,18 +28,22 @@ Nodo* criarNodo(char nome[], char tipo){
     return p;
 }
 
-void inserirPasta_Arquivo(Nodo *atual, char n[], char tipo){
+void inserirPasta_Arquivo(Nodo *atual, char n[], char tipo) {
     Nodo *novo = criarNodo(n, tipo);
-
-    if (!atual) return;
-
-    if(!atual->esq){
-        atual->esq = novo;
-    } else {
-        Nodo *aux = atual->esq;
-        while(aux->dir)
-            aux = aux->dir;
-        aux->dir = novo;
+    if(!atual){
+        return;
+    }
+    if(!atual->esq || strcmp(n, atual->esq->nome) < 0) {
+        novo->dir = atual->esq; 
+        atual->esq = novo;     
+    } 
+    else{
+        Nodo *p_atual = atual->esq;
+        while(p_atual->dir != NULL && strcmp(p_atual->dir->nome, n) < 0) {
+            p_atual = p_atual->dir;
+        }
+        novo->dir = p_atual->dir;
+        p_atual->dir = novo;
     }
 }
 
@@ -59,27 +63,35 @@ Pilha* desempilhar(Pilha* topo){
     return topo;
 }
 
-void navergaEntrePastas(Nodo *atual, char n[], Pilha* topo, Nodo* raiz){
-    if(strcmp(n, atual->esq) == 0){ // verifica se é igual ao filho da esquerda
-        topo = empilhar(atual, topo);
-        atual = atual->esq; // navega para a esquerda
-    }else if(strcmp(n, atual->dir) == 0){ // verifica se é igual ao filho da direita
-        topo = empilhar(atual, topo);
-        atual = atual->dir; // navega para a direita
-    }else if(n == ".." && strcmp(atual, raiz) != 0){
-        atual = topo->p;
-        topo = desempilhar(topo);
-    }else{ // se escolheu caminho inexistente ou opção inválida
-        printf("operacao invalida!\n");
+void navergaEntrePastas(Nodo **atual, char n[], Pilha **topo, Nodo *raiz) {
+    //Voltar para a pasta anterior
+    if(strcmp(n, "..") == 0){
+        if (*atual != raiz && *topo != NULL) {
+            *atual = (*topo)->p;        
+            *topo = desempilhar(*topo);
         }
+        return;
+    }
+    //Entrar em uma subpasta
+    Nodo *aux = (*atual)->esq;
+    while (aux != NULL) {
+        if (strcmp(aux->nome, n) == 0 && aux->tipo == 'p') {
+            *topo = empilhar(*atual, *topo); 
+            *atual = aux;                  
+            printf("Entrou em: %s\n", n);
+            return;
+        }
+        aux = aux->dir;
     }
 
+    printf("comando invalido");
+}
 
 int main(){
     char n[50], op[50];
-    Nodo *raiz = NULL, *atual = raiz, *p;
-    Pilha* topo = NULL;
-    Fila* inicio = NULL;
+    Nodo *raiz = criarNodo("raiz", 'p'); 
+    Nodo *atual = raiz; 
+    Pilha *topo = NULL;
     do{
         printf("->\n");
         scanf("%s", op);
@@ -96,7 +108,7 @@ int main(){
         }
         else if(strcmp(op, "cd") == 0){
             scanf("%s", n);
-            navergaEntrePastas(atual, n, topo, raiz);
+            navergaEntrePastas(&atual, n, &topo, raiz);
         }
         else if(strcmp(op, "rm") == 0){
             
