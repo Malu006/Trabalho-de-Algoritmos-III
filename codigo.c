@@ -5,8 +5,8 @@
 typedef struct nodo{
     char nome[50];
     char tipo; // pasta (p) ou arquivo (a)
-    struct nodo *esq;
-    struct nodo *dir;
+    struct nodo *esq; //filho
+    struct nodo *dir; //irmão
 } Nodo;
 
 typedef struct pilha{
@@ -18,6 +18,39 @@ typedef struct fila{
     Nodo *p;
     struct fila* prox;
 } Fila;
+
+void MostrarCaminho(Pilha *topo){ //1.
+    if (topo == NULL){
+        return; 
+    }
+        MostrarCaminho(topo->prox);
+        printf("-%s", topo->p->nome);
+}
+
+void ConteudoPastas(Nodo* atual){ //2.
+    Nodo *aux = atual->esq; 
+
+    if(aux == NULL){
+        return; 
+    }
+    while (aux!=NULL){
+        if(aux->tipo == 'p'){
+            printf("%s-\n", aux->nome); //se for pasta colocar "-"
+        }else{
+            printf("%s\n", aux->nome); 
+        }
+        aux=aux->dir; 
+        }
+    }
+
+void copiarStr(char dest[], char orig[], int ini, int fim){ //função do prof
+    int i=0, tam=strlen(orig);
+    while(i+ini<tam && i<fim-ini && orig[i+ini] != '\0' && orig[i+ini] != '\n'){
+        dest[i] = orig[i+ini];
+        i++;
+    }
+    dest[i] = '\0';
+}
 
 Nodo* criarNodo(char nome[], char tipo){
     Nodo *p = (Nodo*)malloc(sizeof(Nodo));
@@ -88,38 +121,52 @@ void navergaEntrePastas(Nodo **atual, char n[], Pilha **topo, Nodo *raiz) {
 }
 
 int main(){
-    char n[50], op[50];
+    char str[14], cmd[3], par[11]; //variáveis do prof ( "n" virou "par")
+
     Nodo *raiz = criarNodo("raiz", 'p'); 
     Nodo *atual = raiz; 
     Pilha *topo = NULL;
+
     do{
-        printf("->\n");
-        scanf("%s", op);
+        if (atual == raiz) {
+            printf("->"); 
+        } else {
+            MostrarCaminho(topo);
+            printf("-%s->", atual->nome);
+        }
+    
+        fflush(stdin); //prof 
+        gets(str);
+        if (strlen(str) == 0) continue; 
 
-        if(strcmp(op, "ls") == 0){
+        copiarStr(cmd, str, 0, 2);
+        copiarStr(par, str, 3, 13);
 
+        if(strcmp(cmd, "ls") == 0){
+            ConteudoPastas(atual);
         }
-        else if(strcmp(op, "ma") == 0){
+
+        else if(strcmp(cmd, "ma") == 0){
+            inserirPasta_Arquivo(atual, par, 'a');
+        }
+
+        else if(strcmp(cmd, "mp") == 0){
+            inserirPasta_Arquivo(atual, par, 'p');
+        }
+        else if(strcmp(cmd, "cd") == 0){
+            navergaEntrePastas(&atual, par, &topo, raiz);
+        }
+        else if(strcmp(cmd, "rm") == 0){
+            //a ser implementada
             
         }
-        else if(strcmp(op, "mp") == 0){
-            scanf("%s", n);
-            inserirPasta_Arquivo(atual, n, 'p');
-        }
-        else if(strcmp(op, "cd") == 0){
-            scanf("%s", n);
-            navergaEntrePastas(&atual, n, &topo, raiz);
-        }
-        else if(strcmp(op, "rm") == 0){
-            
-        }
-        else if(strcmp(op, "ex") == 0){
-            
+        else if(strcmp(cmd, "ex") == 0){
+            printf("sistema encerrado\n");
         }
         else{
-            printf("comando invalido");
+            printf("comando invalido\n");
         }
-    }while(strcmp(op, "ex") != 0);
+    }while(strcmp(cmd, "ex") != 0);
 
     return 0;
 }
