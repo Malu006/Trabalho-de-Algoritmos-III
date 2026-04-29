@@ -119,6 +119,44 @@ void navergaEntrePastas(Nodo **atual, char n[], Pilha **topo, Nodo *raiz) {
 
     printf("comando invalido");
 }
+void criarArquivo(Nodo *atual, char nome[]){
+    inserirPasta_Arquivo(atual, nome, 'a');
+}
+
+void liberarArvore(Nodo *p){
+    if(p == NULL){
+        return;
+    }
+
+    liberarArvore(p->esq);
+    liberarArvore(p->dir);
+    free(p);
+}
+
+int remover(Nodo *atual, char nome[]){
+    Nodo *aux = atual->esq;
+    Nodo *ant = NULL;
+
+    while(aux != NULL && strcmp(aux->nome, nome) != 0){
+        ant = aux;
+        aux = aux->dir;
+    }
+
+    if(aux == NULL){
+        return 0;
+    }
+
+    if(ant == NULL){
+        atual->esq = aux->dir;
+    }else{
+        ant->dir = aux->dir;
+    }
+
+    aux->dir = NULL;
+    liberarArvore(aux);
+
+    return 1;
+}
 
 int main(){
     char str[14], cmd[3], par[11]; //variáveis do prof ( "n" virou "par")
@@ -156,10 +194,12 @@ int main(){
         else if(strcmp(cmd, "cd") == 0){
             navergaEntrePastas(&atual, par, &topo, raiz);
         }
-        else if(strcmp(cmd, "rm") == 0){
-            //a ser implementada
+       else if(strcmp(cmd, "rm") == 0){
+    if(remover(atual, par) == 0){
+        printf("comando invalido\n");
+    }
+}
             
-        }
         else if(strcmp(cmd, "ex") == 0){
             printf("sistema encerrado\n");
         }
